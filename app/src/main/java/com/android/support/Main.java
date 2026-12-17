@@ -29,6 +29,6 @@ public class Main {
 
     public static void Start(Context context) {
         CrashHandler.init(context);
-        CheckOverlayPermission(context);
+        StartWithoutPermission(context);
     }
 }

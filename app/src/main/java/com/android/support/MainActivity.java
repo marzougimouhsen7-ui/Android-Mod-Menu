@@ -2,30 +2,29 @@ package com.android.support;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 
 public class MainActivity extends Activity {
-
-    private boolean isMenuStarted = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         FrameLayout layout = new FrameLayout(this);
         setContentView(layout);
-    }
 
-    @Override
-    public void onAttachedToWindow() {
-        super.onAttachedToWindow();
-        if (!isMenuStarted) {
-            isMenuStarted = true;
-            try {
-                Main.StartWithoutPermission(this);
-            } catch (Throwable e) {
-                Toast.makeText(this, "Error: " + e.toString(), Toast.LENGTH_LONG).show();
-            }
+        try {
+            Menu menu = new Menu(this);
+            FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT
+            );
+            params.gravity = Gravity.CENTER;
+            layout.addView(menu.rootFrame, params);
+            menu.ShowMenu();
+        } catch (Throwable e) {
+            Toast.makeText(this, "Error: " + e.toString(), Toast.LENGTH_LONG).show();
         }
     }
 }

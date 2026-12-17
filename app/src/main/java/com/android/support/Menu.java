@@ -371,8 +371,8 @@ public class Menu {
         vmParams = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.WRAP_CONTENT,
-                POS_X,//initialX
-                POS_Y,//initialy
+                POS_X,
+                POS_Y,
                 WindowManager.LayoutParams.TYPE_APPLICATION,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE |
                         WindowManager.LayoutParams.FLAG_LAYOUT_IN_OVERSCAN |
@@ -384,10 +384,15 @@ public class Menu {
         vmParams.x = POS_X;
         vmParams.y = POS_Y;
 
-        mWindowManager = ((Activity) getContext).getWindowManager();
-        mWindowManager.addView(rootFrame, vmParams);
+        ((Activity) getContext).getWindow().getDecorView().post(new Runnable() {
+            @Override
+            public void run() {
+                mWindowManager = ((Activity) getContext).getWindowManager();
+                mWindowManager.addView(rootFrame, vmParams);
+            }
+        });
     }
-
+    
     private View.OnTouchListener onTouchListener() {
         return new View.OnTouchListener() {
             final View collapsedView = mCollapsed;

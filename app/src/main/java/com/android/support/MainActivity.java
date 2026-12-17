@@ -8,6 +8,10 @@ import android.widget.Toast;
 
 public class MainActivity extends Activity {
 
+    static {
+        System.loadLibrary("MyLibName");
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -27,4 +31,4 @@ public class MainActivity extends Activity {
             Toast.makeText(this, "Error: " + e.toString(), Toast.LENGTH_LONG).show();
         }
     }
-}
+                           }

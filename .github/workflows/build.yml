@@ -11,16 +11,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '7.5.1'
-      - run: sdkmanager "ndk;25.2.9519653" "cmake;3.22.1"
+      - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;25.2.9519653" "cmake;3.22.1"
       - run: gradle assembleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: modmenu-apk
           path: app/build/outputs/apk/**/*.apk
           
-
-      

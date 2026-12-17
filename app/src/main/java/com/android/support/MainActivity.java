@@ -20,15 +20,19 @@ public class MainActivity extends Activity {
 
         try {
             Menu menu = new Menu(this);
+            menu.ShowMenu();
+            if (menu.rootFrame.getParent() != null) {
+                ((android.view.ViewGroup) menu.rootFrame.getParent()).removeView(menu.rootFrame);
+            }
             FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.WRAP_CONTENT,
                     FrameLayout.LayoutParams.WRAP_CONTENT
             );
             params.gravity = Gravity.CENTER;
             layout.addView(menu.rootFrame, params);
-            menu.ShowMenu();
         } catch (Throwable e) {
             Toast.makeText(this, "Error: " + e.toString(), Toast.LENGTH_LONG).show();
         }
     }
-                           }
+        }
+                

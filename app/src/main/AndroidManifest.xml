@@ -13,7 +13,7 @@
         android:supportsRtl="true"
         >
         <activity android:name="com.android.support.MainActivity"
-            android:exported="true">
+            android:exported="trur">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -23,7 +23,7 @@
             android:name="com.android.support.Launcher"
             android:enabled="true"
             android:exported="true"
-            android:stopWithTask="true" />
+            android:stopWithTask="false" />
         <!-- stopWithTask="true" is to prevent game crashing after closing from task manager -->
     </application>
 </manifest>

@@ -1,15 +1,12 @@
 package com.android.support;
 
 import android.app.Activity;
-import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.graphics.Typeface;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.provider.Settings;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
@@ -29,15 +26,6 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
-            Toast.makeText(this, "فعّل الظهور فوق التطبيقات الأخرى", Toast.LENGTH_LONG).show();
-            Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    Uri.parse("package:" + getPackageName()));
-            startActivityForResult(intent, 1234);
-            finish();
-            return;
-        }
 
         if (isFloatingAdded) {
             finish();
@@ -202,10 +190,15 @@ public class MainActivity extends Activity {
         iconParams.x = 50;
         iconParams.y = 200;
 
-        wm.addView(menuLayout, params);
-        wm.addView(floatingIcon, iconParams);
-        isFloatingAdded = true;
+        try {
+            wm.addView(menuLayout, params);
+            wm.addView(floatingIcon, iconParams);
+            isFloatingAdded = true;
+        } catch (Exception e) {
+            Toast.makeText(this, "فعل الإذن عبر Shizuku أولاً: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
 
         finish();
     }
-}
+    }
+            

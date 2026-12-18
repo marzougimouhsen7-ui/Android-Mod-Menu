@@ -1,10 +1,6 @@
 package com.android.support;
 
 import android.app.Activity;
-import android.app.Notification;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
-import android.app.PendingIntent;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -28,8 +24,6 @@ import android.widget.Toast;
 
 public class MainActivity extends Activity {
 
-    private static final String CHANNEL_ID = "mod_menu_channel";
-    private static final int NOTIF_ID = 1001;
     private static boolean isFloatingAdded = false;
 
     @Override
@@ -37,18 +31,13 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
-            Toast.makeText(this, "يرجى تفعيل الظهور فوق التطبيقات الأخرى", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "فعّل الظهور فوق التطبيقات الأخرى", Toast.LENGTH_LONG).show();
             Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                     Uri.parse("package:" + getPackageName()));
             startActivityForResult(intent, 1234);
             finish();
             return;
         }
-
-        if (Build.VERSION.SDK_INT >= 33) {
-            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 101);
-        }
-        showQuickNotification();
 
         if (isFloatingAdded) {
             finish();
@@ -82,7 +71,7 @@ public class MainActivity extends Activity {
         floatingIcon.setVisibility(View.GONE);
 
         TextView title = new TextView(getApplicationContext());
-        title.setText("LGL MOD MENU (اسحب للتحريك)");
+        title.setText("LGL MOD MENU");
         title.setTextColor(Color.parseColor("#4FC3F7"));
         title.setTextSize(18);
         title.setTypeface(Typeface.DEFAULT_BOLD);
@@ -189,7 +178,7 @@ public class MainActivity extends Activity {
         menuLayout.addView(scrollView, scrollParams);
 
         Button hideBtn = new Button(getApplicationContext());
-        hideBtn.setText("HIDE (تصغير لأيقونة)");
+        hideBtn.setText("HIDE");
         hideBtn.setTextColor(Color.WHITE);
         hideBtn.setBackgroundColor(Color.parseColor("#1E88E5"));
         hideBtn.setOnClickListener(v -> {
@@ -219,18 +208,4 @@ public class MainActivity extends Activity {
 
         finish();
     }
-
-    private void showQuickNotification() {
-        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        if (nm == null) return;
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel channel = new NotificationChannel(
-                    CHANNEL_ID, "Mod Menu Quick Access", NotificationManager.IMPORTANCE_LOW);
-            nm.createNotificationChannel(channel);
-        }
-
-        Intent openIntent = new Intent(this, MainActivity.class);
-        openIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-
-            
+}

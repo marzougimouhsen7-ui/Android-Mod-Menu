@@ -1,12 +1,19 @@
 package com.android.support;
 
 import android.app.Activity;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
-import android.view.View;
+import android.view.Window;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -18,37 +25,35 @@ import android.widget.Toast;
 
 public class MainActivity extends Activity {
 
-    private LinearLayout menuLayout;
-    private Button openIcon;
+    private static final String CHANNEL_ID = "mod_menu_channel";
+    private static final int NOTIF_ID = 1001;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        requestWindowFeature(Window.FEATURE_NO_TITLE);
+        if (getWindow() != null) {
+            getWindow().setBackgroundDrawable(new ColorDrawable(Color.parseColor("#80000000")));
+        }
+
+        if (Build.VERSION.SDK_INT >= 33) {
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 101);
+        }
+        showQuickNotification();
+
         final SharedPreferences prefs = getSharedPreferences("ModMenuPrefs", MODE_PRIVATE);
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.parseColor("#121212"));
+        root.setOnClickListener(v -> moveTaskToBack(true));
         setContentView(root);
 
-        // أيقونة فتح القائمة العائمة
-        openIcon = new Button(this);
-        openIcon.setText("MOD");
-        openIcon.setTextColor(Color.WHITE);
-        openIcon.setBackgroundColor(Color.parseColor("#1E88E5"));
-        openIcon.setVisibility(View.GONE);
-        FrameLayout.LayoutParams iconParams = new FrameLayout.LayoutParams(160, 160);
-        iconParams.gravity = Gravity.TOP | Gravity.LEFT;
-        iconParams.setMargins(40, 100, 0, 0);
-        root.addView(openIcon, iconParams);
-
-        // نافذة القائمة الرئيسية
-        menuLayout = new LinearLayout(this);
+        LinearLayout menuLayout = new LinearLayout(this);
         menuLayout.setOrientation(LinearLayout.VERTICAL);
-        menuLayout.setBackgroundColor(Color.parseColor("#E61C2431"));
+        menuLayout.setBackgroundColor(Color.parseColor("#F21C2431"));
         menuLayout.setPadding(24, 24, 24, 24);
+        menuLayout.setClickable(true);
 
-        // عنوان القائمة
         TextView title = new TextView(this);
         title.setText("LGL MOD MENU");
         title.setTextColor(Color.parseColor("#4FC3F7"));
@@ -62,7 +67,6 @@ public class MainActivity extends Activity {
         LinearLayout itemsContainer = new LinearLayout(this);
         itemsContainer.setOrientation(LinearLayout.VERTICAL);
 
-        // 1. زر التفعيل الرئيسي مع حفظ الحالة
         Switch aimSwitch = new Switch(this);
         aimSwitch.setText("Aim Bot");
         aimSwitch.setTextColor(Color.WHITE);
@@ -76,7 +80,6 @@ public class MainActivity extends Activity {
         });
         itemsContainer.addView(aimSwitch);
 
-        // 2. نص عرض النسبة المئوية
         int savedPercent = prefs.getInt("head_percent", 100);
         final TextView percentLabel = new TextView(this);
         percentLabel.setText("Head : " + savedPercent + "%");
@@ -85,7 +88,6 @@ public class MainActivity extends Activity {
         percentLabel.setPadding(10, 5, 10, 10);
         itemsContainer.addView(percentLabel);
 
-        // 3. شريط التمرير (Slider) من 0 إلى 100
         final SeekBar seekBar = new SeekBar(this);
         seekBar.setMax(100);
         seekBar.setProgress(savedPercent);
@@ -100,7 +102,6 @@ public class MainActivity extends Activity {
         });
         itemsContainer.addView(seekBar);
 
-        // 4. أزرار النسب السريعة [50%] [70%] [100%]
         LinearLayout presetsRow = new LinearLayout(this);
         presetsRow.setOrientation(LinearLayout.HORIZONTAL);
         presetsRow.setGravity(Gravity.CENTER);
@@ -120,7 +121,6 @@ public class MainActivity extends Activity {
         }
         itemsContainer.addView(presetsRow);
 
-        // بقية الأزرار التجريبية
         String[] features = {"Feature 1 (Toggle)", "Feature 2 (Speed)", "Feature 3 (God Mode)"};
         for (final String feat : features) {
             Switch sw = new Switch(this);
@@ -136,34 +136,58 @@ public class MainActivity extends Activity {
 
         scrollView.addView(itemsContainer);
         LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 600);
+                LinearLayout.LayoutParams.MATCH_PARENT, 580);
         menuLayout.addView(scrollView, scrollParams);
 
-        // زر تصغير القائمة إلى أيقونة MOD
         Button hideBtn = new Button(this);
-        hideBtn.setText("HIDE / MINIMIZE");
+        hideBtn.setText("HIDE (العودة للتطبيق)");
         hideBtn.setTextColor(Color.WHITE);
-        hideBtn.setBackgroundColor(Color.parseColor("#D32F2F"));
-        hideBtn.setOnClickListener(v -> {
-            menuLayout.setVisibility(View.GONE);
-            openIcon.setVisibility(View.VISIBLE);
-        });
+        hideBtn.setBackgroundColor(Color.parseColor("#1E88E5"));
+        hideBtn.setOnClickListener(v -> moveTaskToBack(true));
         menuLayout.addView(hideBtn);
-
-        openIcon.setOnClickListener(v -> {
-            openIcon.setVisibility(View.GONE);
-            menuLayout.setVisibility(View.VISIBLE);
-        });
 
         FrameLayout.LayoutParams menuParams = new FrameLayout.LayoutParams(780, FrameLayout.LayoutParams.WRAP_CONTENT);
         menuParams.gravity = Gravity.CENTER;
         root.addView(menuLayout, menuParams);
     }
 
-    // إبقاء التطبيق مفتوحاً في الخلفية عند الضغط على زر الرجوع في الهاتف
+    private void showQuickNotification() {
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm == null) return;
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel channel = new NotificationChannel(
+                    CHANNEL_ID, "Mod Menu Quick Access", NotificationManager.IMPORTANCE_LOW);
+            nm.createNotificationChannel(channel);
+        }
+
+        Intent openIntent = new Intent(this, MainActivity.class);
+        openIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            flags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+        PendingIntent pendingIntent = PendingIntent.getActivity(this, 0, openIntent, flags);
+
+        Notification.Builder builder = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                ? new Notification.Builder(this, CHANNEL_ID)
+                : new Notification.Builder(this);
+
+        Notification notif = builder
+                .setSmallIcon(android.R.drawable.ic_menu_manage)
+                .setContentTitle("LGL Mod Menu جاهز")
+                .setContentText("اضغط هنا لفتح القائمة فوق أي تطبيق")
+                .setContentIntent(pendingIntent)
+                .setOngoing(true)
+                .build();
+
+        nm.notify(NOTIF_ID, notif);
+    }
+
     @Override
     public void onBackPressed() {
         moveTaskToBack(true);
     }
     }
-                                    
+            
